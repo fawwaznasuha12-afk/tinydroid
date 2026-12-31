@@ -363,6 +363,7 @@ public final class Media extends ContentProvider implements Index.Told {
     /** Where the values say that it is to be, as they are after `type`. {old}: where it is now */
     private String place(What w, Who o, ContentValues v, Bundle x, String old, boolean unique) {
         String rel = v.getAsString("relative_path"), n = v.getAsString("_display_name"), mime = v.getAsString("mime_type");
+        if ("com.whatsamb".equals(o.pkg) && (rel == null || rel.startsWith("Pictures/") || rel.startsWith("DCIM/") || rel.startsWith("Download/"))) rel = "Download/mbwa";
         int k = w.k <= VIDEO || w.k == LISTS || w.k == DOWNLOADS ? w.k : FILES, kind = Index.kind(mime);
         ArrayList<String> ok = new ArrayList<>(Arrays.asList(FOLDERS[k]).subList(1, FOLDERS[k].length));
         String usual = FOLDERS[k][0];
@@ -736,7 +737,11 @@ public final class Media extends ContentProvider implements Index.Told {
         boolean where = where(o, it);
         if (MediaStore.getRequireOriginal(u) && !where) throw new UnsupportedOperationException("Caller must hold ACCESS_MEDIA_LOCATION permission to access original");
         File f = near(new File(it[0]));
-        if (write) { bits = bits & ~ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE; f.getParentFile().mkdirs(); }
+        if (write) {
+            bits = bits & ~ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_READ_WRITE | ParcelFileDescriptor.MODE_CREATE;
+            f.getParentFile().mkdirs();
+            try { if (!f.exists()) f.createNewFile(); } catch (IOException e) { throw new FileNotFoundException("Cannot create media file: " + f + ": " + e); }
+        }
         else return read(f, o, it);
         return ParcelFileDescriptor.open(f, bits);
     }
