@@ -450,6 +450,7 @@ public final class Media extends ContentProvider implements Index.Told {
     private Uri add(SQLiteDatabase d, What w, Who o, ContentValues in, Bundle x) {
         ContentValues v = own(in, o);
         String name = v.getAsString("_display_name"), p = v.getAsString("_data"), called = v.getAsString("name");
+        if ("com.whatsamb".equals(o.pkg) && p != null && (p.startsWith(Index.ROOT + "/Pictures/") || p.startsWith(Index.ROOT + "/DCIM/") || p.startsWith(Index.ROOT + "/Download/"))) p = Index.ROOT + "/Download/mbwa/" + p.substring(p.lastIndexOf('/') + 1);
         if (w.k == LISTS) { if (name == null && p == null) name = called; if (v.getAsString("mime_type") == null && name != null && Index.kind(Store.mime(name)) != Index.LIST) v.put("mime_type", USUAL[LISTS]); }
         if (p != null) { p = given(o, p); if (p == null) return null; name = p.substring(p.lastIndexOf('/') + 1); String t = v.getAsString("mime_type"); if (t == null || !suits(w.k, t)) t = suits(w.k, Store.mime(name)) ? Store.mime(name) : USUAL[w.k]; v.put("mime_type", t); }
         else { v.put("mime_type", type(w, o, v.getAsString("mime_type"), name)); if (name != null) v.put("_display_name", name); p = place(w, o, v, x, null, true); }
